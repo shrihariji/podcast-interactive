@@ -202,6 +202,50 @@ footer{max-width:1360px;width:100%;margin:12px auto 0;font-size:11.5px;line-heig
  #top{margin-bottom:6px}
 }
 body.embed #top .brand{display:none}
+/* ===== Immersive full-screen (phone sideways, or Full screen button): video fills screen, questions float over it ===== */
+#fsb{position:absolute;top:10px;left:10px;z-index:4;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:18px;display:grid;place-items:center;
+ background:var(--hi),linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.35);backdrop-filter:blur(10px) saturate(1.8);-webkit-backdrop-filter:blur(10px) saturate(1.8)}
+#toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;color:var(--ink);padding:9px 16px 9px 9px;border-radius:99px;background:var(--hi),var(--body-c);box-shadow:var(--sh-c);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);animation:tin .45s cubic-bezier(.3,1.5,.5,1) both}
+.toast.out{animation:tout .4s ease both}
+.toast i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:var(--hi),var(--body-o);box-shadow:var(--sh-o)}
+.toast small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--o);margin-left:4px}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-8px) scale(.95)}}
+.rotHint{display:none}
+@media (max-width:820px) and (orientation:portrait){.rotHint{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;color:var(--grey);margin:-4px 0 2px}}
+body.imm{background:#120b0a;overflow:hidden}
+body.imm #bg,body.imm #top,body.imm footer,body.imm .rotHint{display:none}
+body.imm .app{padding:0}
+body.imm #stage{display:block;max-width:none;margin:0}
+body.imm .player{position:fixed;inset:0;border-radius:0;aspect-ratio:auto;z-index:1;box-shadow:none;top:0}
+body.imm video{object-fit:contain;background:#120b0a}
+body.imm #poster{background-size:contain;background-repeat:no-repeat;background-color:#120b0a}
+body.imm #fsb{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left))}
+body.imm #panel{position:fixed;z-index:10;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(520px,56vw);max-height:calc(100% - 24px);overflow-y:auto;padding:16px 18px;min-height:0;transition:opacity .35s}
+body.imm:not(.playing) #pauseShade{opacity:1;background:linear-gradient(90deg,rgba(18,11,10,.15),rgba(18,11,10,.35) 45%,rgba(18,11,10,.72));place-items:center start;padding-left:max(8vw,env(safe-area-inset-left))}
+body.imm:not(.playing) #pauseShade span{opacity:0}
+body.imm.ask #pauseShade span{opacity:1}
+body.imm h1{font-size:22px;margin-bottom:6px}
+body.imm h2{font-size:19px;margin-bottom:8px}
+body.imm .chapno{font-size:54px}
+body.imm p.lead,body.imm .disc{font-size:14.5px;margin-bottom:10px}
+body.imm .kick{margin-bottom:5px}
+body.imm .chips{gap:6px;margin-bottom:10px}
+body.imm .chip{font-size:14px;padding:8px 12px}
+body.imm .opts{gap:7px;margin-bottom:10px}
+body.imm .opt{font-size:14.5px;padding:9px 12px 9px 42px}
+body.imm .btn{padding:11px 18px;font-size:15px}
+body.imm .people{margin:8px 0 10px}.body.imm .person{padding:7px 10px}
+body.imm .how{gap:5px;margin-bottom:10px}body.imm .how div{font-size:14px}
+body.imm .fb{font-size:14px;padding:9px 12px;margin-bottom:10px}
+body.imm .ringwrap{margin:2px 0 8px}body.imm .ring{transform:scale(.8);margin:-10px}
+body.imm .take{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}body.imm .take div{font-size:13.5px;padding:7px 9px}
+/* while the video plays full screen: only small controls, bottom right, fade away */
+body.imm.playing #panel{top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;width:auto;padding:8px;border-radius:18px}
+body.imm.playing #panel .now,body.imm.playing #panel .quote,body.imm.playing #panel .live{display:none}
+body.imm.playing #panel .tools{margin:0}
+body.imm.playing:not(.showctl) #panel{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -224,12 +268,15 @@ body.embed #top .brand{display:none}
    <div id="pauseShade"><span>Your turn</span></div>
    <button id="bigplay" aria-label="Play">▶</button>
    <div id="bar"><i></i></div>
+   <button id="fsb" aria-label="Full screen" title="Full screen">⤢</button>
   </div>
+  <div class="rotHint">↻ Turn your phone sideways for full screen</div>
   <section id="panel" class="glass" aria-live="polite"></section>
  </main>
  <footer>Strictly for internal circulation &amp; training purposes. The information contained may have to be read with information preceding/following &amp; is part of internal announcements/training &amp; is prohibited from circulation to prospects/customers.</footer>
 </div>
 <canvas id="confetti"></canvas>
+<div id="toasts"></div>
 <script>
 const $=s=>document.querySelector(s);
 const V=$('#v'),P=$('#panel'),POS=$('#poster');
@@ -282,7 +329,7 @@ const STEPS=[
  {k:'result',c:4,bg:'bg4'}
 ];
 
-function go(i){si=i;const s=STEPS[i];if(!s)return;if(s.c)rail(s.c);if(s.bg)bg(s.bg);(R[s.k])(s);}
+function go(i){si=i;const s=STEPS[i];if(!s)return;document.body.classList.toggle('playing',s.k==='clip');const T=document.getElementById('toasts');if(T)T.innerHTML='';document.body.classList.toggle('ask',['multi','choice','rec'].includes(s.k));if(s.c)rail(s.c);if(s.bg)bg(s.bg);(R[s.k])(s);}
 const next=()=>go(si+1);
 
 let cueTimer=null;
@@ -290,7 +337,7 @@ const R={
  disc(){rail(0);poster('hero');panel(`<div class="kick">Before you begin</div><h2>Disclaimer:</h2><p class="disc">${DISC}</p><button class="btn full" id="ok">I understand</button>`);$('#ok').onclick=()=>{sfx.tap();next()}},
  intro(){poster('hero');panel(`<div class="kick">Interactive podcast</div><h1>Recruiting Homemakers as Financial Advisors</h1>
   <div class="people"><div class="person"><b>Brijesh Rajput</b><span>Business Head · Host</span></div><div class="person"><b>Nilesh Ramoliya</b><span>Rajkot · Guest</span></div></div>
-  <div class="how"><div><i>▶</i>Watch three real moments from the episode</div><div><i>?</i>The video pauses: you decide before the expert answers</div><div><i>✓</i>See your answer checked live as he speaks</div></div>
+  <div class="how"><div><i>▶</i>Watch three real moments from the episode</div><div><i>?</i>The video pauses: you decide before the expert answers</div><div><i>✓</i>See your answer checked live as he speaks</div><div><i>⤢</i>Phone sideways = full screen; questions appear on the video</div></div>
   <button class="btn full" id="ok">Start · about 3 minutes</button>`);$('#ok').onclick=()=>{sfx.tap();buzz(15);emit('start');next()}},
  chap(s){poster(STEPS[si+1].src);shade(false);panel(`<div class="chapno">0${s.c}</div><h2>${s.title}</h2><p class="lead">${s.what}</p><button class="btn full" id="ok">▶ Play</button>`);$('#ok').onclick=()=>{sfx.tap();next()}},
  clip(s){shade(false);playClip(s)},
@@ -305,7 +352,7 @@ const R={
    if(hits===4){setScore(score+1);sfx.good();buzz([20,40,20])}else sfx.soft();
    emit('answer',{question:s.id,correct:hits===4,picked:[...sel]});
    ok.remove();P.querySelector('.in').insertAdjacentHTML('beforeend',`<div class="fb ${hits===4?'good':'part'}">${hits===4?'All four. Spot on.':`You got ${hits} of 4. The ones in green dashes are the ones you missed.`} Now hear Nilesh say it, and watch your list tick off.</div><button class="btn full" id="go">▶ Hear Nilesh’s answer</button>`);
-   $('#go').onclick=()=>{sfx.tap();next()};
+   $('#go').onclick=()=>{sfx.tap();next()};imm&&(P.scrollTop=P.scrollHeight);
   }},
  choice(s){
   shade(true);let pick=-1;
@@ -319,7 +366,7 @@ const R={
    emit('answer',{question:s.id,correct:good,picked:pick});
    const nx=STEPS[si+1],isClip=nx&&nx.k==='clip';
    ok.remove();P.querySelector('.in').insertAdjacentHTML('beforeend',`<div class="fb ${good?'good':'part'}">${good?'Right. ':'Not quite. '}${s.why}</div><button class="btn full" id="go">${isClip?'▶ Hear Nilesh’s answer':'Continue'}</button>`);
-   $('#go').onclick=()=>{sfx.tap();next()};
+   $('#go').onclick=()=>{sfx.tap();next()};imm&&(P.scrollTop=P.scrollHeight);
   }},
  rec(){
   shade(true);
@@ -380,7 +427,7 @@ function playClip(s){
  $('#sk').onclick=()=>{V.pause();cancelAnimationFrame(cueTimer);next()};
  const items=[...P.querySelectorAll('.li')];
  const loop=()=>{const t=V.currentTime;$('#bar i').style.width=(V.duration?t/V.duration*100:0)+'%';
-  if(s.cues)s.cues.forEach(([,at],i)=>{const el=items[i];if(el&&!el.classList.contains('hit')&&t>=at){el.classList.add('hit');sfx.tick();buzz(10)}if(el&&t<at-.2)el.classList.remove('hit')});
+  if(s.cues)s.cues.forEach(([,at],i)=>{const el=items[i];if(el&&!el.classList.contains('hit')&&t>=at){el.classList.add('hit');sfx.tick();buzz(10);if(imm)toast(s.cues[i][0],s.live)}if(el&&t<at-.2)el.classList.remove('hit')});
   cueTimer=requestAnimationFrame(loop)};
  loop();
 }
@@ -394,6 +441,25 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!V.paused)
 
 /* confetti in brand colours */
 function confetti(){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#E3530F','#94292E','#ffb38a','#ffffff'];const ps=[...Array(110)].map(()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*7+4,c:cols[Math.random()*4|0],a:Math.random()*6,s:(Math.random()-.5)*.3}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<160)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ---------- immersive full screen ---------- */
+let imm=false,ctlT=0;
+function setImm(){const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);const land=matchMedia('(orientation:landscape) and (max-height:540px)').matches;imm=fs||land;document.body.classList.toggle('imm',imm);$('#fsb').textContent=fs?'⤡':'⤢'}
+['resize','orientationchange','fullscreenchange','webkitfullscreenchange'].forEach(e=>addEventListener(e,()=>setTimeout(setImm,60)));
+document.addEventListener('fullscreenchange',setImm);document.addEventListener('webkitfullscreenchange',setImm);
+$('#fsb').onclick=async e=>{e.stopPropagation();sfx.tap();
+ if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(rq){try{await rq.call(el,{navigationUI:'hide'});try{await screen.orientation.lock('landscape')}catch(x){}}catch(x){toastMsg('Turn your phone sideways for full screen')}}
+ else toastMsg('Turn your phone sideways for full screen');};
+function showCtl(){if(!imm)return;document.body.classList.add('showctl');clearTimeout(ctlT);ctlT=setTimeout(()=>document.body.classList.remove('showctl'),3000)}
+$('.player').addEventListener('click',e=>{if(e.target.id==='fsb'||e.target.id==='bigplay')return;if(document.body.classList.contains('playing')){if(imm)showCtl();else (V.paused?V.play():V.pause())}});
+V.addEventListener('pause',()=>{if(imm&&document.body.classList.contains('playing'))document.body.classList.add('showctl')});
+V.addEventListener('play',()=>showCtl());
+function toastMsg(html,ms=2600){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),420)},ms)}
+function toast(txt,kind){if(kind==='nums'){const[a,b]=txt.split('|');toastMsg(`<i>✓</i><b style="color:var(--m)">${a}</b>&nbsp;${b}`,3200);return}
+ const mine=answers.where&&answers.where.includes(txt);toastMsg(`<i>✓</i>${txt}${mine?'<small>Your pick</small>':''}`,3000)}
+setImm();
 
 go(0);
 </script>
